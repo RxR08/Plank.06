@@ -1,0 +1,1314 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plank Challenge">
+<title>Plank Challenge</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #111827;
+    --card: #1f2937;
+    --text: #f9fafb;
+    --muted: #9ca3af;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --border: #374151;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+}
+
+main {
+    max-width: 520px;
+    margin: auto;
+    padding-bottom: 35px;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 4px;
+}
+
+header h1 {
+    font-size: 21px;
+    margin: 0;
+}
+
+header p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 5px 0 0;
+    letter-spacing: 1px;
+}
+
+.plank-icon {
+    font-size: 38px;
+}
+
+.card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.section-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+}
+
+.total {
+    text-align: center;
+}
+
+.total-time {
+    font-size: clamp(32px, 9vw, 42px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.subtext {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.stopwatch {
+    text-align: center;
+}
+
+.clock-circle {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: 9px solid #374151;
+    margin: 28px auto 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.clock-time {
+    font-size: 44px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.clock-status {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin-top: 5px;
+}
+
+.motivation {
+    position: absolute;
+    top: -34px;
+    font-size: 34px;
+    animation: pop 0.3s ease;
+    pointer-events: none;
+}
+
+@keyframes pop {
+    0% { transform: scale(0.2); opacity: 0; }
+    70% { transform: scale(1.3); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    -webkit-appearance: none;
+}
+
+.main-button {
+    width: 100%;
+    padding: 18px;
+    border-radius: 15px;
+    color: white;
+    background: var(--accent);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.main-button.stop {
+    background: var(--red);
+}
+
+.secondary-button {
+    width: 100%;
+    padding: 13px;
+    border-radius: 12px;
+    background: #374151;
+    color: white;
+    font-weight: 650;
+    margin-top: 10px;
+}
+
+.year-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+select, input {
+    background: #111827;
+    border: 1px solid var(--border);
+    color: white;
+    border-radius: 9px;
+    padding: 10px;
+    font: inherit;
+    min-width: 0;
+}
+
+.year-select {
+    max-width: 110px;
+}
+
+.goal-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.goal-info small {
+    color: var(--muted);
+    display: block;
+    margin-bottom: 5px;
+}
+
+.goal-info strong {
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+}
+
+.difference {
+    text-align: right;
+}
+
+.green { color: var(--green); }
+.red { color: var(--red); }
+.neutral { color: var(--muted); }
+
+.progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.vertical-label {
+    width: 25px;
+    min-width: 25px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: bold;
+    color: var(--muted);
+    transform: rotate(-90deg);
+}
+
+.bar-background {
+    flex: 1;
+    height: 13px;
+    background: #374151;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+.bar.soll {
+    background: #9ca3af;
+}
+
+.bar.ist.green {
+    background: var(--green);
+}
+
+.bar.ist.red {
+    background: var(--red);
+}
+
+.bar.ist.neutral {
+    background: #9ca3af;
+}
+
+.progress-caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 15px;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding: 13px 0;
+}
+
+.history-item:last-child {
+    border-bottom: none;
+}
+
+.history-date {
+    font-size: 13px;
+}
+
+.history-type {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.history-time {
+    font-size: 13px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.empty {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 10px 0;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(0,0,0,0.75);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 430px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 22px;
+}
+
+.modal-content h2 {
+    margin-top: 0;
+    font-size: 20px;
+}
+
+.field {
+    margin: 15px 0;
+}
+
+.field label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 7px;
+}
+
+.field input, .field select {
+    width: 100%;
+}
+
+.input-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.modal-actions button {
+    flex: 1;
+}
+
+.error {
+    color: #f87171;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.fireworks {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    overflow: hidden;
+}
+
+.firework {
+    position: absolute;
+    font-size: 35px;
+    animation: firework 1.2s ease-out forwards;
+}
+
+@keyframes firework {
+    0% { transform: scale(0.2) rotate(0deg); opacity: 0; }
+    30% { transform: scale(1.4) rotate(20deg); opacity: 1; }
+    100% { transform: scale(0.8) rotate(-20deg); opacity: 0; }
+}
+
+.footer {
+    color: var(--muted);
+    text-align: center;
+    font-size: 10px;
+    padding: 15px 0;
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+    <div>
+        <h1>Plank Challenge</h1>
+        <p>JEDER SEKUNDE ZÄHLT</p>
+    </div>
+    <div class="plank-icon" aria-label="Plank">🏋️</div>
+</header>
+
+<section class="card total">
+    <div class="section-label">GESAMTZEIT</div>
+    <div class="total-time" id="totalTime">00:00:00</div>
+    <div class="subtext">Alle gespeicherten Trainingszeiten</div>
+</section>
+
+<section class="card stopwatch">
+    <div class="section-label">STOPPUHR</div>
+
+    <div class="clock-circle">
+        <div id="motivation" class="motivation"></div>
+        <div class="clock-time" id="stopwatch">00:00</div>
+        <div class="clock-status" id="status">BEREIT</div>
+    </div>
+
+    <button class="main-button" id="startButton" onclick="toggleTimer()">
+        ▶ STARTEN
+    </button>
+</section>
+
+<section class="card">
+    <div class="year-header">
+        <div class="section-label">JAHRESZIEL</div>
+        <select id="yearSelect" class="year-select" onchange="changeYear()"></select>
+    </div>
+
+    <div class="goal-info">
+        <div>
+            <small>Zielzeit</small>
+            <strong id="goalTime">00:00:00</strong>
+        </div>
+        <div class="difference">
+            <small>Abweichung</small>
+            <strong id="difference" class="neutral">00:00:00</strong>
+        </div>
+    </div>
+
+    <div class="progress-row">
+        <div class="vertical-label">SOLL</div>
+        <div class="bar-background">
+            <div class="bar soll" id="sollBar"></div>
+        </div>
+    </div>
+
+    <div class="progress-row">
+        <div class="vertical-label">IST</div>
+        <div class="bar-background">
+            <div class="bar ist neutral" id="istBar"></div>
+        </div>
+    </div>
+
+    <div class="progress-caption">
+        <span id="actualLabel">Ist: 00:00:00</span>
+        <span id="plannedLabel">Soll: 00:00:00</span>
+    </div>
+
+    <button class="secondary-button" onclick="openGoalModal()">
+        ⚙ Jahresziel einstellen
+    </button>
+</section>
+
+<section class="card">
+    <div class="section-label">VERLAUF</div>
+
+    <div id="history">
+        <div class="empty">Noch keine Einträge vorhanden.</div>
+    </div>
+
+    <button class="secondary-button" onclick="openManualModal()">
+        + Zeit manuell korrigieren
+    </button>
+</section>
+
+<div class="footer">
+    PLANK CHALLENGE · DEINE ZEIT. DEIN ZIEL.
+</div>
+
+</main>
+
+<div class="fireworks" id="fireworks"></div>
+
+<!-- Messung bestätigen -->
+
+<div class="modal" id="confirmModal">
+    <div class="modal-content">
+        <h2>Messung beendet</h2>
+        <p>Gemessene Zeit abzüglich einer Sekunde:</p>
+        <h2 id="measuredTime">00:00:00</h2>
+        <p class="subtext">Soll diese Zeit zur Gesamtzeit addiert werden?</p>
+
+        <div class="modal-actions">
+            <button class="main-button" onclick="confirmMeasuredTime()">Ja</button>
+            <button class="secondary-button" onclick="manualMeasuredTime()">Manuell</button>
+        </div>
+
+        <button class="secondary-button" onclick="closeConfirm()">Verwerfen</button>
+    </div>
+</div>
+
+<!-- Manuelle Eingabe -->
+
+<div class="modal" id="manualModal">
+    <div class="modal-content">
+        <h2>Zeit korrigieren</h2>
+
+        <p class="subtext">
+            Positive Werte addieren Zeit, negative Werte ziehen Zeit ab.
+        </p>
+
+        <div class="field">
+            <label for="manualInput">Zeit im Format HH:MM:SS</label>
+            <input id="manualInput" type="text"
+                   placeholder="00:05:30"
+                   inputmode="text">
+        </div>
+
+        <div class="error" id="manualError"></div>
+
+        <div class="modal-actions">
+            <button class="main-button" onclick="saveManualTime()">Speichern</button>
+            <button class="secondary-button" onclick="closeModal('manualModal')">Abbrechen</button>
+        </div>
+    </div>
+</div>
+
+<!-- Jahresziel -->
+
+<div class="modal" id="goalModal">
+    <div class="modal-content">
+        <h2>Jahresziel einstellen</h2>
+
+        <div class="field">
+            <label>Zielzeit</label>
+            <div class="input-row">
+                <input id="goalHours" type="number" min="0" placeholder="Stunden">
+                <input id="goalMinutes" type="number" min="0" max="59" placeholder="Minuten">
+                <input id="goalSeconds" type="number" min="0" max="59" placeholder="Sekunden">
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="startDate">Startdatum</label>
+            <input id="startDate" type="date">
+        </div>
+
+        <div class="field">
+            <label for="endDate">Enddatum</label>
+            <input id="endDate" type="date">
+        </div>
+
+        <div class="error" id="goalError"></div>
+
+        <div class="modal-actions">
+            <button class="main-button" onclick="saveGoal()">Speichern</button>
+            <button class="secondary-button" onclick="closeModal('goalModal')">Abbrechen</button>
+        </div>
+    </div>
+</div>
+
+<script>
+"use strict";
+
+// --------------------------------------------------
+// DATEN UND SPEICHERUNG
+// --------------------------------------------------
+
+const STORAGE_KEY = "plankChallengeData_v1";
+
+const now = new Date();
+const currentYear = now.getFullYear();
+
+let data = loadData();
+
+function loadData() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            const parsed = JSON.parse(saved);
+
+            if (parsed && Array.isArray(parsed.entries) &&
+                parsed.goals && typeof parsed.goals === "object") {
+                return parsed;
+            }
+        }
+    } catch (error) {
+        console.warn("Gespeicherte Daten konnten nicht gelesen werden.", error);
+    }
+
+    return {
+        entries: [],
+        goals: {}
+    };
+}
+
+function saveData() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (error) {
+        alert("Speichern fehlgeschlagen. Möglicherweise ist der lokale Speicher voll oder deaktiviert.");
+    }
+}
+
+let selectedYear = currentYear;
+
+// --------------------------------------------------
+// ZEITFORMAT
+// --------------------------------------------------
+
+function formatTime(seconds) {
+    seconds = Math.max(0, Math.floor(seconds));
+
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+
+    return [
+        String(hours).padStart(2, "0"),
+        String(minutes).padStart(2, "0"),
+        String(secs).padStart(2, "0")
+    ].join(":");
+}
+
+function formatStopwatch(seconds) {
+    seconds = Math.max(0, Math.floor(seconds));
+
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+
+    return String(minutes).padStart(2, "0") + ":" +
+           String(secs).padStart(2, "0");
+}
+
+function formatSigned(seconds) {
+    const sign = seconds > 0 ? "+" : seconds < 0 ? "−" : "";
+    return sign + formatTime(Math.abs(seconds));
+}
+
+function parseTime(value) {
+    const match = value.trim().match(/^([+-]?)(\d+):([0-5]?\d):([0-5]?\d)$/);
+
+    if (!match) return null;
+
+    const sign = match[1] === "-" ? -1 : 1;
+    const hours = Number(match[2]);
+    const minutes = Number(match[3]);
+    const seconds = Number(match[4]);
+
+    if (!Number.isSafeInteger(hours)) return null;
+
+    const total = hours * 3600 + minutes * 60 + seconds;
+
+    if (!Number.isSafeInteger(total)) return null;
+
+    return total * sign;
+}
+
+// --------------------------------------------------
+// EINTRÄGE UND GESAMTZEIT
+// --------------------------------------------------
+
+function lifetimeTotal() {
+    return Math.max(
+        0,
+        data.entries.reduce((sum, entry) => sum + Number(entry.seconds), 0)
+    );
+}
+
+function addEntry(seconds, type) {
+    if (!Number.isSafeInteger(seconds) || seconds === 0) return false;
+
+    if (lifetimeTotal() + seconds < 0) {
+        alert("Die Gesamtzeit darf nicht unter null fallen.");
+        return false;
+    }
+
+    data.entries.push({
+        id: crypto.randomUUID ? crypto.randomUUID() :
+            String(Date.now()) + Math.random(),
+        date: new Date().toISOString(),
+        seconds: seconds,
+        type: type
+    });
+
+    saveData();
+    render();
+    return true;
+}
+
+function totalForYear(year) {
+    const goal = getGoal(year);
+    const start = new Date(goal.startDate + "T00:00:00");
+    const end = new Date(goal.endDate + "T23:59:59.999");
+
+    return data.entries
+        .filter(entry => {
+            const date = new Date(entry.date);
+            return date >= start && date <= end;
+        })
+        .reduce((sum, entry) => sum + Number(entry.seconds), 0);
+}
+
+// --------------------------------------------------
+// JAHRESZIELE
+// --------------------------------------------------
+
+function dateString(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+function getDefaultGoal(year) {
+    return {
+        year: year,
+        seconds: 0,
+        startDate: `${year}-01-01`,
+        endDate: `${year}-12-31`
+    };
+}
+
+function getGoal(year) {
+    return data.goals[year] || getDefaultGoal(year);
+}
+
+function saveGoal() {
+    const hours = Number(document.getElementById("goalHours").value);
+    const minutes = Number(document.getElementById("goalMinutes").value);
+    const seconds = Number(document.getElementById("goalSeconds").value);
+
+    const start = document.getElementById("startDate").value;
+    const end = document.getElementById("endDate").value;
+
+    const error = document.getElementById("goalError");
+    error.textContent = "";
+
+    if (!Number.isSafeInteger(hours) || hours < 0 ||
+        !Number.isInteger(minutes) || minutes < 0 || minutes > 59 ||
+        !Number.isInteger(seconds) || seconds < 0 || seconds > 59) {
+        error.textContent = "Bitte eine gültige Zielzeit eingeben.";
+        return;
+    }
+
+    if (hours * 3600 + minutes * 60 + seconds <= 0) {
+        error.textContent = "Das Jahresziel muss größer als null sein.";
+        return;
+    }
+
+    if (!start || !end || start > end) {
+        error.textContent = "Das Enddatum muss am oder nach dem Startdatum liegen.";
+        return;
+    }
+
+    data.goals[selectedYear] = {
+        year: selectedYear,
+        seconds: hours * 3600 + minutes * 60 + seconds,
+        startDate: start,
+        endDate: end
+    };
+
+    saveData();
+    closeModal("goalModal");
+    render();
+}
+
+function openGoalModal() {
+    const goal = getGoal(selectedYear);
+
+    document.getElementById("goalHours").value =
+        Math.floor(goal.seconds / 3600);
+
+    document.getElementById("goalMinutes").value =
+        Math.floor((goal.seconds % 3600) / 60);
+
+    document.getElementById("goalSeconds").value =
+        goal.seconds % 60;
+
+    document.getElementById("startDate").value = goal.startDate;
+    document.getElementById("endDate").value = goal.endDate;
+    document.getElementById("goalError").textContent = "";
+
+    openModal("goalModal");
+}
+
+function changeYear() {
+    selectedYear = Number(document.getElementById("yearSelect").value);
+    render();
+}
+
+// --------------------------------------------------
+// SOLL-BERECHNUNG
+// --------------------------------------------------
+
+function plannedTime(year) {
+    const goal = getGoal(year);
+
+    if (goal.seconds <= 0) return 0;
+
+    const start = new Date(goal.startDate + "T00:00:00");
+    const end = new Date(goal.endDate + "T00:00:00");
+    const today = new Date();
+
+    const todayDate = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+    );
+
+    const startDay = Date.UTC(
+        start.getFullYear(), start.getMonth(), start.getDate()
+    );
+
+    const endDay = Date.UTC(
+        end.getFullYear(), end.getMonth(), end.getDate()
+    );
+
+    const todayDay = Date.UTC(
+        todayDate.getFullYear(),
+        todayDate.getMonth(),
+        todayDate.getDate()
+    );
+
+    const totalDays = Math.floor((endDay - startDay) / 86400000) + 1;
+
+    if (totalDays <= 0) return 0;
+    if (todayDay < startDay) return 0;
+    if (todayDay > endDay) return goal.seconds;
+
+    const elapsedDays =
+        Math.floor((todayDay - startDay) / 86400000) + 1;
+
+    return goal.seconds * elapsedDays / totalDays;
+}
+
+// --------------------------------------------------
+// STOPPUHR UND COUNTDOWN
+// --------------------------------------------------
+
+let timerState = "idle";
+let startTimestamp = 0;
+let countdownEnd = 0;
+let elapsed = 0;
+let lastSpoken = 0;
+let pendingTime = 0;
+let intervalId = null;
+
+function startCountdown() {
+    elapsed = 0;
+    lastSpoken = 0;
+
+    timerState = "countdown";
+    countdownEnd = performance.now() + 3000;
+
+    renderTimer();
+}
+
+function startMeasurement() {
+    timerState = "running";
+    startTimestamp = performance.now();
+
+    elapsed = 0;
+    lastSpoken = 0;
+
+    renderTimer();
+}
+
+function stopMeasurement() {
+    if (timerState !== "running") return;
+
+    elapsed = Math.floor((performance.now() - startTimestamp) / 1000);
+
+    timerState = "idle";
+
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+
+    pendingTime = Math.max(0, elapsed - 1);
+
+    document.getElementById("measuredTime").textContent =
+        formatTime(pendingTime);
+
+    openModal("confirmModal");
+    renderTimer();
+}
+
+function cancelCountdown() {
+    timerState = "idle";
+    elapsed = 0;
+    renderTimer();
+}
+
+function toggleTimer() {
+    if (timerState === "idle") {
+        startCountdown();
+    } else if (timerState === "countdown") {
+        cancelCountdown();
+    } else {
+        stopMeasurement();
+    }
+}
+
+function confirmMeasuredTime() {
+    if (pendingTime > 0) {
+        addEntry(pendingTime, "Stoppuhr");
+    }
+
+    pendingTime = 0;
+    closeModal("confirmModal");
+}
+
+function manualMeasuredTime() {
+    document.getElementById("manualInput").value =
+        formatTime(pendingTime);
+
+    document.getElementById("manualError").textContent = "";
+
+    pendingTime = 0;
+
+    closeModal("confirmModal");
+    openModal("manualModal");
+}
+
+function closeConfirm() {
+    pendingTime = 0;
+    closeModal("confirmModal");
+}
+
+// --------------------------------------------------
+// SPRACHAUSGABE
+// --------------------------------------------------
+
+function speakTime(seconds) {
+    if (!("speechSynthesis" in window)) return;
+
+    const minutes = Math.floor(seconds / 60);
+    const remainder = seconds % 60;
+
+    let text;
+
+    if (minutes === 0) {
+        text = String(remainder);
+    } else if (remainder === 0) {
+        text = minutes === 1
+            ? "eine Minute"
+            : `${minutes} Minuten`;
+    } else {
+        text = `${minutes} ${remainder}`;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "de-DE";
+    utterance.rate = 0.85;
+    utterance.pitch = 1;
+
+    window.speechSynthesis.speak(utterance);
+}
+
+// --------------------------------------------------
+// MOTIVATION UND FEUERWERK
+// --------------------------------------------------
+
+const motivationEmojis = ["💪", "🔥", "⚡", "🏆", "🚀", "😎"];
+
+function showMotivation() {
+    const element = document.getElementById("motivation");
+
+    element.textContent =
+        motivationEmojis[Math.floor(Math.random() * motivationEmojis.length)];
+
+    element.style.animation = "none";
+    void element.offsetWidth;
+    element.style.animation = "pop 0.3s ease";
+
+    setTimeout(() => {
+        element.textContent = "";
+    }, 1000);
+}
+
+function showFireworks() {
+    const container = document.getElementById("fireworks");
+    const symbols = ["🎆", "🎇", "✨", "🎉", "💥"];
+
+    for (let i = 0; i < 9; i++) {
+        const item = document.createElement("div");
+
+        item.className = "firework";
+        item.textContent = symbols[
+            Math.floor(Math.random() * symbols.length)
+        ];
+
+        item.style.left = Math.random() * 90 + "%";
+        item.style.top = Math.random() * 75 + "%";
+
+        container.appendChild(item);
+
+        setTimeout(() => item.remove(), 1300);
+    }
+}
+
+// --------------------------------------------------
+// TIMER-AKTUALISIERUNG
+// --------------------------------------------------
+
+function updateTimer() {
+    const now = performance.now();
+
+    if (timerState === "countdown") {
+        const remaining = countdownEnd - now;
+
+        if (remaining <= 0) {
+            startMeasurement();
+        } else {
+            const number = Math.ceil(remaining / 1000);
+            document.getElementById("stopwatch").textContent = number;
+            document.getElementById("status").textContent = "GLEICH GEHT'S LOS";
+        }
+    }
+
+    if (timerState === "running") {
+        const newElapsed = Math.floor((now - startTimestamp) / 1000);
+
+        if (newElapsed > elapsed) {
+            elapsed = newElapsed;
+
+            if (elapsed > 0 && elapsed % 10 === 0 && elapsed !== lastSpoken) {
+                lastSpoken = elapsed;
+                speakTime(elapsed);
+                showMotivation();
+            }
+
+            if (elapsed > 0 && elapsed % 30 === 0) {
+                showFireworks();
+            }
+        }
+    }
+
+    renderTimer();
+}
+
+function renderTimer() {
+    const display = document.getElementById("stopwatch");
+    const status = document.getElementById("status");
+    const button = document.getElementById("startButton");
+
+    if (timerState === "countdown") {
+        display.textContent = Math.max(
+            1,
+            Math.ceil((countdownEnd - performance.now()) / 1000)
+        );
+
+        status.textContent = "GLEICH GEHT'S LOS";
+        button.textContent = "ABBRECHEN";
+        button.classList.remove("stop");
+    } else if (timerState === "running") {
+        display.textContent = formatStopwatch(elapsed);
+        status.textContent = "MESSUNG LÄUFT";
+        button.textContent = "■ STOPPEN";
+        button.classList.add("stop");
+    } else {
+        display.textContent = formatStopwatch(elapsed);
+        status.textContent = "BEREIT";
+        button.textContent = "▶ STARTEN";
+        button.classList.remove("stop");
+    }
+}
+
+// --------------------------------------------------
+// MANUELLE KORREKTUR
+// --------------------------------------------------
+
+function openManualModal() {
+    document.getElementById("manualInput").value = "";
+    document.getElementById("manualError").textContent = "";
+    openModal("manualModal");
+}
+
+function saveManualTime() {
+    const input = document.getElementById("manualInput").value;
+    const error = document.getElementById("manualError");
+
+    const seconds = parseTime(input);
+
+    if (seconds === null) {
+        error.textContent = "Ungültiges Format. Bitte HH:MM:SS eingeben.";
+        return;
+    }
+
+    if (seconds === 0) {
+        error.textContent = "Die Zeit darf nicht 00:00:00 sein.";
+        return;
+    }
+
+    if (addEntry(seconds, "Manuelle Korrektur")) {
+        closeModal("manualModal");
+    } else {
+        error.textContent = "Die Gesamtzeit darf nicht unter null fallen.";
+    }
+}
+
+// --------------------------------------------------
+// MODAL
+// --------------------------------------------------
+
+function openModal(id) {
+    document.getElementById(id).classList.add("show");
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove("show");
+}
+
+// --------------------------------------------------
+// VERLAUF
+// --------------------------------------------------
+
+function renderHistory() {
+    const container = document.getElementById("history");
+
+    if (data.entries.length === 0) {
+        container.innerHTML =
+            '<div class="empty">Noch keine Einträge vorhanden.</div>';
+        return;
+    }
+
+    const entries = [...data.entries].sort(
+        (a, b) => new Date(b.date) - new Date(a.date)
+    );
+
+    container.innerHTML = "";
+
+    entries.forEach(entry => {
+        const date = new Date(entry.date);
+
+        const row = document.createElement("div");
+        row.className = "history-item";
+
+        const left = document.createElement("div");
+
+        const dateElement = document.createElement("div");
+        dateElement.className = "history-date";
+        dateElement.textContent = date.toLocaleDateString("de-DE") +
+            " · " + date.toLocaleTimeString("de-DE", {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+        const typeElement = document.createElement("div");
+        typeElement.className = "history-type";
+        typeElement.textContent = entry.type;
+
+        left.append(dateElement, typeElement);
+
+        const right = document.createElement("div");
+        right.className = "history-time";
+        right.textContent = formatSigned(Number(entry.seconds));
+
+        if (entry.seconds < 0) {
+            right.style.color = "var(--red)";
+        }
+
+        row.append(left, right);
+        container.appendChild(row);
+    });
+}
+
+// --------------------------------------------------
+// JAHRESAUSWAHL
+// --------------------------------------------------
+
+function renderYearOptions() {
+    const select = document.getElementById("yearSelect");
+
+    const years = new Set([currentYear, selectedYear]);
+
+    Object.keys(data.goals).forEach(year => years.add(Number(year)));
+
+    data.entries.forEach(entry => {
+        years.add(new Date(entry.date).getFullYear());
+    });
+
+    const sortedYears = [...years].sort((a, b) => b - a);
+
+    select.innerHTML = "";
+
+    sortedYears.forEach(year => {
+        const option = document.createElement("option");
+        option.value = year;
+        option.textContent = year;
+        select.appendChild(option);
+    });
+
+    select.value = String(selectedYear);
+}
+
+// --------------------------------------------------
+// ANZEIGEN AKTUALISIEREN
+// --------------------------------------------------
+
+function renderAnnual() {
+    const goal = getGoal(selectedYear);
+    const actual = totalForYear(selectedYear);
+    const planned = plannedTime(selectedYear);
+
+    const difference = actual - planned;
+
+    document.getElementById("goalTime").textContent =
+        formatTime(goal.seconds);
+
+    const differenceElement = document.getElementById("difference");
+
+    differenceElement.textContent = formatSigned(
+        Math.round(difference)
+    );
+
+    differenceElement.className =
+        difference > 0 ? "green" :
+        difference < 0 ? "red" : "neutral";
+
+    const sollProgress = goal.seconds > 0
+        ? Math.min(1, planned / goal.seconds)
+        : 0;
+
+    const istProgress = goal.seconds > 0
+        ? Math.min(1, actual / goal.seconds)
+        : 0;
+
+    document.getElementById("sollBar").style.width =
+        (sollProgress * 100) + "%";
+
+    const istBar = document.getElementById("istBar");
+
+    istBar.style.width = (istProgress * 100) + "%";
+    istBar.className =
+        "bar ist " +
+        (difference > 0 ? "green" :
+         difference < 0 ? "red" : "neutral");
+
+    document.getElementById("actualLabel").textContent =
+        "Ist: " + formatTime(actual);
+
+    document.getElementById("plannedLabel").textContent =
+        "Soll bisher: " + formatTime(Math.round(planned));
+}
+
+function render() {
+    document.getElementById("totalTime").textContent =
+        formatTime(lifetimeTotal());
+
+    renderYearOptions();
+    renderAnnual();
+    renderHistory();
+    renderTimer();
+}
+
+// --------------------------------------------------
+// BILDSCHIRM WACH HALTEN
+// --------------------------------------------------
+
+let wakeLock = null;
+
+async function requestWakeLock() {
+    if (!("wakeLock" in navigator)) return;
+
+    try {
+        wakeLock = await navigator.wakeLock.request("screen");
+    } catch (error) {
+        console.log("Bildschirm-Wachhalten nicht verfügbar:", error);
+    }
+}
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        requestWakeLock();
+    }
+});
+
+window.addEventListener("focus", requestWakeLock);
+
+// --------------------------------------------------
+// INITIALISIERUNG
+// --------------------------------------------------
+
+render();
+requestWakeLock();
+
+intervalId = window.setInterval(updateTimer, 100);
+
+</script>
+</body>
+</html>
